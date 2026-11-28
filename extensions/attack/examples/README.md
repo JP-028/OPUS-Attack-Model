@@ -12,7 +12,7 @@ Keep its file stems matched. Examples contain inputs; generated runs go to
 | [multiple-attacks](multiple-attacks/) | `multiple-attacks.csv` | 4 | 0 | Repeated and simultaneous fragmentation events |
 | [mixed-attacks](mixed-attacks/) | `mixed-attacks.csv` | 2 | 3 | Fragmentation and disabling in one schedule |
 | [six-events](six-events/) | `six-events.csv` | 3 | 3 | The requested three-fragmentation/three-disabling test |
-| [additional-constellations](additional-constellations/) | `additional-constellations.csv` | 2 | 2 | Starlink and Kuiper design profiles plus automatic generic background; matched owner controls |
+| [additional-constellations](additional-constellations/) | `additional-constellations.csv` | 5 | 5 | Five generic use type profiles plus automatic generic background; matched owner controls |
 
 The first five examples use `attacked` and `generic` as owner IDs and the same initial
 allocation and launch rules. Each fragmentation destroys one satellite. Both
@@ -28,7 +28,7 @@ matlab -batch "addpath('extensions/attack'); r=opusattack.runScenario('extension
 
 For another example, substitute its folder and parameter filename. The final
 number is the simulation duration in years. Each run writes a new result folder.
-For the Starlink/Kuiper example, use `opusattack.runPairedScenarios` to write
+For the use type constellation example, use `opusattack.runPairedScenarios` to write
 both the attacked run and its matching no-attack control together. See that
 folder's README for the command and comparison files.
 

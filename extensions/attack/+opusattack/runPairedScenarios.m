@@ -42,6 +42,8 @@ function pair = runPairedScenarios(parameter_file,years,outputDirectory,attacked
     writetable(pair.comparison.owners,fullfile(pair.output_directory,'owner-impact.csv'));
     writetable(pair.comparison.owner_shells,fullfile(pair.output_directory,'owner-shell-impact.csv'));
     writetable(pair.comparison.debris,fullfile(pair.output_directory,'debris-impact.csv'));
+    writetable(pair.comparison.launch_decisions, ...
+        fullfile(pair.output_directory,'launch-decision-impact.csv'));
     writeText(fullfile(pair.output_directory,'metadata.json'),jsonencode(pair.metadata,'PrettyPrint',true));
     writeText(fullfile(pair.output_directory,'COMPLETE.txt'),'Paired comparison exported successfully.');
 end

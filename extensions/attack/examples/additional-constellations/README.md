@@ -1,47 +1,53 @@
-# Two deployed-operator design profiles
+# Generic use type constellation profiles
 
-This example adds Starlink Gen 1 and Kuiper Gen 1 / Amazon Leo to the original
-OPUS background, assigned to `generic`. It uses their published **fully
-deployed design** counts, although the real operators have deployed different
-numbers of satellites. These are controlled size-and-altitude scenarios, not
-company-specific financial or spacecraft models.
+This opt-in example adds five named owner populations to the original OPUS
+background (`generic`). The named owners are generic use types. Published
+constellation designs supply **only their starting active counts and orbital
+altitudes**; they do not supply company-specific finances, spacecraft physics,
+or launch behavior.
 
-| Owner | Initial active S | OPUS shells |
-| --- | ---: | --- |
-| Starlink Gen 1 | 4,408 | 1,584 in shell 10 (540 km); 2,824 in shell 11 (550-570 km) |
-| Kuiper Gen 1 / Amazon Leo | 3,232 | 2,076 in shell 12 (590-610 km); 1,156 in shell 13 (630 km) |
+| Owner ID | Design reference | Initial S | OPUS shell |
+| --- | --- | ---: | --- |
+| `internet-provider-constellation` | Starlink Gen 1 | 4,408 | 1,584 in 10; 2,824 in 11 |
+| `global-connectivity-constellation` | OneWeb Gen 1 | 648 | 29 (about 1,200 km) |
+| `mobile-communications-constellation` | Iridium NEXT | 66 | 17 (about 778 km) |
+| `radar-imaging-constellation` | Synspective StriX | 30 | 11 (561 km representative orbit) |
+| `optical-imaging-constellation` | BlackSky | 30 | 8 (450-470 km) |
 
-See [SOURCES.md](SOURCES.md) for primary sources and exact mapping choices.
-Both owner files contain only S. The original S, Su and D belong to `generic`,
-and original N remains a shared shell count. A file may assign an owner to
-multiple shells; no number of owners is hardcoded.
+See [SOURCES.md](SOURCES.md) for each number's source document, exact page or
+section, shell arithmetic, and the assumptions used for the two imaging
+profiles.
+The radar constellation's 30 satellites are a planned size. Putting all of
+them at 561 km is an explicit representative-orbit assumption: the published
+StriX range is 500-561 km and does not provide the fully deployed per-altitude
+split. OPUS cannot resolve orbital planes or inclinations.
 
-The header-only launch CSV applies the **same current-count/lifetime replacement
-rule** to every owner, including `generic`. There is no owner cost-multiplier
-file. Economic revenue, spending and loss estimates are still exported for
-every owner; those estimates do not alter launches in this example. OPUS's
-shared 223 kg satellite and other physical properties apply to all owners.
+Every owner file has 40 shell rows with S, Su and D columns. The original S,
+Su and D belong to `generic`; original N is retained once as shared debris.
+The generic background may already contain satellites from the real systems,
+so this additive example is a comparison scenario, not a deduplicated census.
 
-The event CSV schedules the **same two attacks for each owner**: one satellite
-fragmented at year 0.25 and one disabled at year 0.5, in Starlink's shell 10
-or Kuiper's shell 12. To compare each owner separately against its exact
-no-attack control, from the repository root:
+The header-only launch CSV gives **every owner**, including `generic`, the
+same current-count/lifetime replacement rule. All use the original OPUS
+223 kg representative satellite, physical parameters, revenue rule and cost
+assumptions. Owner-specific economic reports do not change launches here.
+
+The event CSV schedules one fragmentation at year 0.25 and one disabling at
+year 0.5 for **each named owner**, each affecting one satellite in its populated
+shell. Run an individual owner's two events against its matching no-attack
+control from the repository root. For example:
 
 ```powershell
-matlab -batch "addpath('extensions/attack'); f='extensions/attack/examples/additional-constellations/additional-constellations.csv'; a=opusattack.runPairedScenarios(f,2,[],'starlink-gen1'); b=opusattack.runPairedScenarios(f,2,[],'kuiper-gen1'); disp(a.output_directory); disp(b.output_directory);"
+matlab -batch "addpath('extensions/attack'); f='extensions/attack/examples/additional-constellations/additional-constellations.csv'; p=opusattack.runPairedScenarios(f,2,[],'radar-imaging-constellation'); disp(p.output_directory);"
 ```
 
-Each paired folder contains `attacked/`, `control/`, `owner-impact.csv`,
-`owner-shell-impact.csv` and `debris-impact.csv`. The control uses the same
-initial state, owner policies and event-time integration checkpoints, but
-applies no attack transfers. Differences are attacked minus control. The
-optional fourth argument chooses one attacked owner's event rows. Omitting
-it runs the combined four-event schedule against one control. To isolate only
-fragmentation or only disabling, copy this folder and keep only the selected
-event type in the copied `-events.csv`, then run the copy as a pair.
-The two-year horizon includes the next annual decision after the attacks;
-a one-year run ends before any post-attack launch-rate update.
+Replace the owner ID with any ID in the table for another pair. Omit the
+fourth argument to run all ten events against one control. Each paired folder
+contains `attacked/`, `control/`, `owner-impact.csv`, `owner-shell-impact.csv`,
+and `debris-impact.csv`. A two-year run includes the next annual launch decision
+after the attacks. To isolate one attack type, copy the folder and remove the
+other type's rows from the copied event CSV before running the pair.
 
-The example is a reference design comparison. It does not claim that either
-operator has fully deployed its cited design, or that the economic output is
-actual company profit. The generic background may overlap the named fleets.
+These are stylized size-and-position profiles. Their economic output is not
+actual company profit, and the named constellations are not all fully deployed
+at the same point in real history.

@@ -80,12 +80,13 @@ S, Su and D counts. The extension creates `generic` from the original S/Su/D
 and retains N once. Do not include a `generic.csv` in this mode. An existing
 empty owner directory runs the generic background alone. The runnable
 [additional-constellations example](examples/additional-constellations/README.md)
-uses Starlink Gen 1 and Kuiper Gen 1 design counts, with a
+uses five generic use type owners sized from Starlink Gen 1, OneWeb Gen 1,
+Iridium NEXT, Synspective StriX and BlackSky design counts, with a
 [primary-source register](examples/additional-constellations/SOURCES.md). Owner launch
 rules remain separate; shared MOCAT physics couples all owners. Economic
 optimization is not added by this population setting. The reference example
 has a header-only launch CSV and no owner cost multipliers, so `generic` and
-both named owners use the same replacement rule and shared economic inputs.
+all named owners use the same replacement rule and shared economic inputs.
 
 Omit this switch or set it to 0 for the original allocation mode described below.
 All input validation still applies; only allocation mode requires matching the
@@ -120,7 +121,7 @@ not launch rules. Older three-column owner files must add D explicitly; the
 loader does not infer derelict ownership or silently assume zero counts.
 
 The example assigns 1,000 of the existing 2,529 slotted satellites in shell 10
-(515–550 km) to `attacked`. `generic` owns the remaining 1,529, all other slotted
+(515â€“550 km) to `attacked`. `generic` owns the remaining 1,529, all other slotted
 satellites, all fringe satellites, and all existing derelicts. The attacked owner
 initially has zero D in every shell. This is an illustrative scenario assumption,
 not historical ownership data. When changing the attacked counts, adjust the
@@ -238,10 +239,10 @@ converge; a nonconvergent run raises an error. No row uses economic mode by
 default, so existing example decisions retain their original behavior.
 
 To enable the mode, add a launch row such as
-`starlink-gen1,10,S,economic,0,500` to a copied scenario's launch CSV. The
+`internet-provider-constellation,10,S,economic,0,500` to a copied scenario's launch CSV. The
 last value is a maximum rate in satellites/year, not a historical estimate.
 The optional `<scenario>-economics.csv` contains exactly the columns
-`owner_id,cost_multiplier`, e.g. `starlink-gen1,1.2`; an absent owner uses 1.
+`owner_id,cost_multiplier`, e.g. `internet-provider-constellation,1.2`; an absent owner uses 1.
 Owner multipliers scale the upstream shell deployment cost and must be positive.
 The shared revenue remains `intercept - coef * total Su` across all owners.
 Using this fringe formula to evaluate S owners is an explicit extension

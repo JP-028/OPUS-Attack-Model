@@ -33,6 +33,10 @@ function testOwnerCostChangesEconomicLaunchDecision(t)
     lowRate=low.economic_decisions.launch_rate(1);
     highRate=high.economic_decisions.launch_rate(1);
     verifyGreaterThan(t,lowRate,highRate);
+    verifyEqual(t,low.launch_decisions.projected_excess_return_percent( ...
+        strcmp(low.launch_decisions.owner_id,'generic') & low.launch_decisions.shell==10 & ...
+        strcmp(low.launch_decisions.population,'Su')), ...
+        low.economic_decisions.projected_excess_return_percent,'AbsTol',1e-7);
     verifyEqual(t,highRate,0);
     verifyLessThanOrEqual(t,lowRate,100);
     verifyEqual(t,low.economic_decisions.deployment_cost_per_satellite(1)*16, ...
@@ -91,6 +95,8 @@ function testRevenueAndSpendingAreAttributedToOwners(t)
     verifyTrue(t,all(e.discounted_cash_flow_proxy<=e.cash_flow_proxy | e.cash_flow_proxy<0));
     verifyEqual(t,sort(unique(e.owner_id)),["attacked";"generic"]);
     verifyTrue(t,all(isfinite(e.modeled_revenue)));
+    verifyTrue(t,all(isfinite(r.launch_decisions.projected_excess_return_percent)));
+    verifyTrue(t,all(strcmp(r.launch_decisions.mode,'replacement')));
     out=fullfile(folder,'export'); opusattack.exportResults(r,out);
     verifyTrue(t,isfile(fullfile(out,'owner-economics.csv')));
     verifyTrue(t,isfile(fullfile(out,'economic-decisions.csv')));

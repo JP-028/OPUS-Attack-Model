@@ -69,22 +69,27 @@ function testSwitchValidationAndDisabledCompatibility(t)
     verifyError(t,@() opusattack.prepareScenario(file),'OPUS:MissingOwnerFiles');
 end
 
-function testTwoConstellationsPreparationAndCommonPolicies(t)
+function testUseTypeConstellationsPreparationAndCommonPolicies(t)
     s=t.TestData.run.scenario; baseline=opusattack.prepareScenario('benchmark');
     o=s.attack.owners; g=find(strcmp(o.ids,'generic')); n=s.VAR.N_shell;
-    verifyEqual(t,o.ids,{'generic','kuiper-gen1','starlink-gen1'});
-    verifyEqual(t,sum(o.S(:,2:end),1),[3232,4408]);
-    verifyEqual(t,o.S(12,2),2076);
-    verifyEqual(t,o.S(13,2),1156);
+    expected={'generic','global-connectivity-constellation', ...
+        'internet-provider-constellation','mobile-communications-constellation', ...
+        'optical-imaging-constellation','radar-imaging-constellation'};
+    verifyEqual(t,o.ids,expected);
+    verifyEqual(t,sum(o.S(:,2:end),1),[648,4408,66,30,30]);
+    verifyEqual(t,o.S(29,2),648);
     verifyEqual(t,o.S(10,3),1584);
     verifyEqual(t,o.S(11,3),2824);
+    verifyEqual(t,o.S(17,4),66);
+    verifyEqual(t,o.S(8,5),30);
+    verifyEqual(t,o.S(11,6),30);
     verifyEqual(t,o.S(:,g),baseline.VAR.x0(1:n));
     verifyEqual(t,o.D(:,g),baseline.VAR.x0(n+1:2*n));
     verifyEqual(t,o.Su(:,g),baseline.VAR.x0(3*n+1:4*n));
     verifyEqual(t,s.VAR.x0,[sum(o.S,2);sum(o.D,2);baseline.VAR.x0(2*n+1:3*n);sum(o.Su,2)]);
-    verifyEqual(t,sum(s.VAR.x0)-sum(baseline.VAR.x0),7640);
+    verifyEqual(t,sum(s.VAR.x0)-sum(baseline.VAR.x0),5182);
     verifyEmpty(t,s.attack.launch_rules);
-    verifyEqual(t,s.attack.owner_economics.cost_multiplier,ones(3,1));
+    verifyEqual(t,s.attack.owner_economics.cost_multiplier,ones(6,1));
     d=t.TestData.run.launch_decisions;
     verifyTrue(t,all(strcmp(d.mode,'replacement')));
     verifyEqual(t,d.launch_rate,d.current_count/t.TestData.run.parameters.Dt,'AbsTol',1e-10);
@@ -94,15 +99,18 @@ end
 
 function testAttacksAndFlowsRemainOwnerSpecific(t)
     r=t.TestData.run;
-    verifyEqual(t,r.fragmentations.owner_id,["starlink-gen1";"kuiper-gen1"]);
-    verifyEqual(t,r.fragmentations.debris_added,[348.4375;348.4375]);
-    verifyEqual(t,r.disablings.owner_id,["starlink-gen1";"kuiper-gen1"]);
-    verifyEqual(t,r.disablings.disabled_count,[1;1]);
-    for i=1:4
+    names=["internet-provider-constellation";"global-connectivity-constellation"; ...
+        "mobile-communications-constellation";"optical-imaging-constellation"; ...
+        "radar-imaging-constellation"];
+    verifyEqual(t,r.fragmentations.owner_id,names);
+    verifyEqual(t,r.fragmentations.debris_added,repmat(348.4375,5,1));
+    verifyEqual(t,r.disablings.owner_id,names);
+    verifyEqual(t,r.disablings.disabled_count,ones(5,1));
+    for i=1:10
         snapshot=r.attack_snapshots{i}; before=snapshot.before; after=snapshot.after;
         event=r.scenario.attack.events(i,:);
         target=char(event.owner_id); shell=event.shell;
-        j=find(strcmp(before.owners.ids,target)); untouched=setdiff(1:3,j);
+        j=find(strcmp(before.owners.ids,target)); untouched=setdiff(1:6,j);
         for pop={'S','Su','D'}
             verifyEqual(t,after.owners.(pop{1})(:,untouched),before.owners.(pop{1})(:,untouched));
         end
@@ -114,7 +122,10 @@ function testAttacksAndFlowsRemainOwnerSpecific(t)
         end
     end
     verifyLessThan(t,r.max_global_balance_residual,1e-5);
-    verifyEqual(t,sort(unique(string(r.launch_decisions.owner_id))),["generic";"kuiper-gen1";"starlink-gen1"]);
+    verifyEqual(t,sort(unique(string(r.launch_decisions.owner_id))), ...
+        ["generic";"global-connectivity-constellation";"internet-provider-constellation"; ...
+        "mobile-communications-constellation";"optical-imaging-constellation"; ...
+        "radar-imaging-constellation"]);
     for pop={'S','Su','D'}
         verifyEqual(t,sum(r.history.owners.(pop{1}),3),r.history.(pop{1}),'AbsTol',1e-10);
     end
@@ -147,12 +158,18 @@ function testExportIncludesGenericAndReproducibleInputs(t)
     folder=tempname; t.addTeardown(@() rmdir(folder,'s'));
     r=t.TestData.run; opusattack.exportResults(r,folder);
     data=readtable(fullfile(folder,'owner-populations.csv'),'TextType','string');
-    verifyEqual(t,sort(unique(data.owner_id)),["generic";"kuiper-gen1";"starlink-gen1"]);
+    verifyEqual(t,sort(unique(data.owner_id)), ...
+        ["generic";"global-connectivity-constellation";"internet-provider-constellation"; ...
+        "mobile-communications-constellation";"optical-imaging-constellation"; ...
+        "radar-imaging-constellation"]);
     meta=jsondecode(fileread(fullfile(folder,'metadata.json')));
     verifyEqual(t,meta.initial_population_mode,'additional_constellations');
     verifyEqual(t,meta.generic_owner_id,'generic');
-    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','starlink-gen1.csv')));
-    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','kuiper-gen1.csv')));
+    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','internet-provider-constellation.csv')));
+    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','global-connectivity-constellation.csv')));
+    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','mobile-communications-constellation.csv')));
+    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','optical-imaging-constellation.csv')));
+    verifyTrue(t,isfile(fullfile(folder,'inputs','owners','radar-imaging-constellation.csv')));
     saved=load(fullfile(folder,'result.mat'),'result');
     verifyEqual(t,saved.result.scenario.VAR.x0,r.scenario.VAR.x0);
     verifyTrue(t,isfile(fullfile(folder,'COMPLETE.txt')));

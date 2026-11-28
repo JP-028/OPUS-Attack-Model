@@ -200,10 +200,12 @@ attack,additional_constellations,1
 
 In this mode each CSV in `<scenario>-owners/` defines one additional owner's
 initial S, Su and D in every shell. Add as many owner files as needed; there is
-no fixed owner limit. The example adds Starlink Gen 1 (1,584 S in shell 10 and
-2,824 S in shell 11) and Kuiper Gen 1 / Amazon Leo (2,076 S in shell 12 and
-1,156 S in shell 13). These are published fully deployed design counts mapped
-to OPUS shells; see the [primary-source register](../examples/additional-constellations/SOURCES.md).
+no fixed owner limit. The example adds five generic use type owners. Their
+design-reference sizes are 4,408 for Internet Provider, 648 for Global
+Connectivity, 66 for Mobile Communications, 30 for Radar Imaging, and 30 for
+Optical Imaging. They occupy shells 8, 10-11, 17 and 29. See the
+[primary-source register](../examples/additional-constellations/SOURCES.md)
+for the exact mapping and the Radar Imaging representative-orbit assumption.
 
 The original S, Su and D are automatically assigned to `generic`. Original
 debris N is retained once as shared debris. Do not put `generic.csv` in this
@@ -223,8 +225,8 @@ They share the same debris and collision environment and the same physical
 properties for each species. Default suppression of slotted-slotted collisions
 still applies; D is passive and does not receive slotted protection. This is
 one coupled physical simulation, not independent environments. The example
-uses the same current-count/lifetime replacement launch rule for `generic`,
-Starlink and Kuiper. Shared OPUS economic assumptions produce owner-specific
+uses the same current-count/lifetime replacement launch rule for `generic` and
+all five use type owners. Shared OPUS economic assumptions produce owner-specific
 revenue and spending reports, but do not change launches in this example.
 Owner-specific economic launch decisions remain an optional mode for other
 scenarios. Behavior profiles remain unimplemented.
@@ -243,18 +245,18 @@ rule does not automatically replenish attack losses. Midyear attacks do not
 recalculate launch rates until the next annual decision.
 
 ```powershell
-matlab -batch "addpath('extensions/attack'); f='extensions/attack/examples/additional-constellations/additional-constellations.csv'; a=opusattack.runPairedScenarios(f,2,[],'starlink-gen1'); b=opusattack.runPairedScenarios(f,2,[],'kuiper-gen1'); disp(a.output_directory); disp(b.output_directory);"
+matlab -batch "addpath('extensions/attack'); f='extensions/attack/examples/additional-constellations/additional-constellations.csv'; p=opusattack.runPairedScenarios(f,2,[],'radar-imaging-constellation'); disp(p.output_directory);"
 ```
 
 The example schedules one fragmentation at year 0.25 and one disabling at year
-0.5 for **each** owner. The optional fourth argument selects the events for
-Starlink or Kuiper; thus each pair compares the same attack types and timing
-against its own no-attack control. The paired runner executes the selected
+0.5 for **each named** owner. The optional fourth argument selects one owner's
+events by its CSV filename stem, so each pair compares the same attack types
+and timing against its own no-attack control. The paired runner executes the selected
 scenario twice: the attacked run and a no-attack control.
 The control keeps the event-time integration checkpoints and all other inputs.
 Results appear together under `attacked/` and `control/`; `owner-impact.csv`,
 `owner-shell-impact.csv` and `debris-impact.csv` report attacked-minus-control
-differences. Omitting the fourth argument executes all four events as one
+differences. Omitting the fourth argument executes all ten events as one
 combined attack scenario. To isolate only fragmentation or only disabling,
 copy the folder and leave only that event type in its `-events.csv`.
 Use at least two years to observe the next annual launch decision after the
@@ -318,7 +320,7 @@ or fearless behavior profiles.
 
 ### Economic launch decisions and owner costs
 
-The Starlink/Kuiper example **does not select `economic` launch mode**. Its
+The use type constellation example **does not select `economic` launch mode**. Its
 header-only launch CSV gives every owner the same OPUS-style replacement rule,
 while `owner-economics.csv` still reports each owner's modeled economic
 results. This combines common A-style launches with C-style economic
@@ -326,13 +328,13 @@ accounting without using the extension's new S collision-risk return to
 control launches. No owner-specific cost file is used in that example.
 
 `economic` is opt-in per owner, shell and active population (`S` or `Su`). For
-example, add this row to the launch file of a copied Starlink scenario:
+example, add this row to the launch file of a copied scenario:
 
 ```csv
-starlink-gen1,10,S,economic,0,500
+internet-provider-constellation,10,S,economic,0,500
 ```
 
-`500` is a **scenario cap** in satellites/year, not an observed Starlink rate.
+`500` is a **scenario cap** in satellites/year, not an observed operator rate.
 Every other owner/shell/population retains its configured target, replacement,
 fixed or none rule. Unlisted entries still use uncapped replacement.
 Economic rates are selected at annual boundaries and held through midyear
@@ -356,7 +358,7 @@ Optionally create `<scenario>-economics.csv` beside the other inputs:
 
 ```csv
 owner_id,cost_multiplier
-starlink-gen1,1.2
+internet-provider-constellation,1.2
 ```
 
 The multiplier scales the original shell deployment cost for that owner.
@@ -579,7 +581,7 @@ directory as a completed result.
 | `disablings.csv` | One row per disabling, requested/actual count, retained properties and active/D/N changes |
 | `owner-populations.csv` | Every owner's S, Su and D history in every shell |
 | `shell-populations.csv` | Combined S, Su, D, N and total population history per shell |
-| `launch-decisions.csv` | Each owner's selected rates and current counts at decisions |
+| `launch-decisions.csv` | Each owner's selected rate, rule, current count, and projected economic return and collision risk at that rate |
 | `economic-decisions.csv` | Economic-mode launch rates, projected shared revenue, collision risk, owner cost and excess return |
 | `owner-economics.csv` | Modeled revenue, launch spending, collision losses and discounted cash-flow proxy per owner/shell/interval |
 | `attack-economics.csv` | Attacked owner's nominal replacement-cost reference and shared market revenue at the event |
@@ -599,7 +601,19 @@ launches, collision losses, modeled revenue, spending and cash-flow differences
 for every owner. `owner-shell-impact.csv` breaks selected final counts and
 economic differences down by owner and shell; `debris-impact.csv` gives the
 shared N difference by shell. All deltas mean attacked minus control. The
-pair root has its own `metadata.json` and `COMPLETE.txt`.
+`launch-decision-impact.csv` file compares owner/shell decisions, selected
+rates, projected returns and risks at each annual decision. The pair root has
+its own `metadata.json` and `COMPLETE.txt`.
+
+Original OPUS uses `iam_solver.m` to update constellation launches with a
+replacement feedback rule. For fringe satellites, `openAccessSolver.m` uses
+`excessReturnCalculator.m` and `fringeRateOfReturn.m` to solve an open-access
+return condition. The extension's `economic` mode is an owner-specific bounded
+best response based on that return form; it is not a direct call to the
+upstream solver. For other modes, projected returns in `launch-decisions.csv`
+are diagnostics only and do not determine the selected rate. The shared
+OPUS-style revenue formula is extended to `S` for reporting/optional economic
+decisions, whereas the original open-access return concerns fringe `Su`.
 
 `cash_flow_proxy = modeled_revenue - launch_spending`. It excludes other
 operating costs, and is not company profit. Collision asset value and attack

@@ -65,7 +65,7 @@ of arbitrary sizes instead, use `attack,additional_constellations,1` alongside
 population is created automatically as `generic`, and shared N is retained once.
 Do not include a generic CSV in additional mode. Copy the complete
 [additional-constellations example](../examples/additional-constellations/) as
-the template for this mode; it contains Starlink and Kuiper owners but accepts
+the template for this mode; it contains five generic use type owners but accepts
 any number. Use its paired runner to generate a matching no-attack control.
 See the guide's new section on additional constellations for details.
 

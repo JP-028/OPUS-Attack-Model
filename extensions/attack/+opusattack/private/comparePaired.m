@@ -70,7 +70,22 @@ function comparison = comparePaired(attacked,control)
     debris=table(shell,initialDebris,controlDebris,attackedDebris, ...
         attackedDebris-controlDebris,'VariableNames',{'shell','initial_N', ...
         'control_final_N','attacked_final_N','delta_N'});
-    comparison=struct('owners',owner,'owner_shells',ownerShell,'debris',debris);
+    a=attacked.launch_decisions; c=control.launch_decisions;
+    keys={'owner_id','shell','population','mode','start_time','end_time'};
+    if height(a)~=height(c) || ~isequal(a(:,keys),c(:,keys))
+        error('OPUS:InvalidPairedRuns','Paired launch decision rows must have matching keys.');
+    end
+    decisions=a(:,keys);
+    measures={'current_count','launch_rate','projected_excess_return_percent', ...
+        'projected_collision_probability','projected_revenue_per_satellite_year'};
+    for item=measures
+        field=item{1};
+        decisions.(['control_' field])=c.(field);
+        decisions.(['attacked_' field])=a.(field);
+        decisions.(['delta_' field])=a.(field)-c.(field);
+    end
+    comparison=struct('owners',owner,'owner_shells',ownerShell, ...
+        'debris',debris,'launch_decisions',decisions);
 end
 
 function totals=ledgerTotals(ledger,id,k)
