@@ -17,14 +17,14 @@ function [flows,events,participants] = flowTables(OUT,startTime,endTime,eventOff
     events.record_kind=repmat("interval_expectation",height(events),1);
     events.record_kind(strcmp(events.process,'launch'))="continuous_launch";
     events.event_time=nan(height(events),1); % Future instantaneous attacks set this.
-    participants=table('Size',[0,4],'VariableTypes',{'string','string','string','string'}, ...
+    % Build both possible participant rows at once, preserving event order and
+    % placing the affected owner before the counterpart for each event.
+    n=height(events);
+    owner=reshape([string(events.owner_id)';string(events.counterpart_owner_id)'],[],1);
+    population=reshape([string(events.population)';string(events.counterpart_population)'],[],1);
+    eventId=repelem(events.event_id,2);
+    role=repmat(["affected";"counterpart"],n,1);
+    present=strlength(owner)>0;
+    participants=table(eventId(present),owner(present),role(present),population(present), ...
         'VariableNames',{'event_id','owner_id','role','population'});
-    for i=1:height(events)
-        if ~isempty(events.owner_id{i})
-            participants(end+1,:)={events.event_id(i),string(events.owner_id{i}),"affected",string(events.population{i})};
-        end
-        if ~isempty(events.counterpart_owner_id{i})
-            participants(end+1,:)={events.event_id(i),string(events.counterpart_owner_id{i}),"counterpart",string(events.counterpart_population{i})};
-        end
-    end
 end

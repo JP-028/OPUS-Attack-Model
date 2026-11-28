@@ -540,6 +540,16 @@ The horizon must be positive and include every scheduled event. Decimals such
 as `1.5` are allowed. Larger horizons require more calculation and produce more
 history data. More owners also increase detailed owner-pair accounting costs.
 
+For a 50-year study, pass `50` as the duration. All configured owners are
+propagated together; an event targets the owner named in its row. To schedule
+ten attacks at year 5, use ten event rows with `time_year` set to `5` and a
+unique `event_id` for each. To spread them over the simulation, give the rows
+their desired times between 0 and 50. Fragmentation destroys one satellite per
+row; disabling can use a larger count in one row. Simultaneous rows execute in
+CSV order. Every distinct event time splits propagation into another segment,
+and the saved result retains detailed histories and flow accounting for each
+segment, so widely spread schedules and many owners take more time and memory.
+
 If `matlab` is not recognized, use your installation's executable. For the tested
 installation, PowerShell's call operator handles the space in `Program Files`:
 

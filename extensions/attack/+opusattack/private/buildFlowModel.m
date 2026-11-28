@@ -5,7 +5,11 @@ function model = buildFlowModel(launches,V,n,m,ids)
 % contributions must NOT be interpreted as distinct physical collision events.
     block=n*m; stateSize=3*block+n; one=stateSize+1;
     S=reshape(1:block,n,m); D=S+block; Su=S+2*block; N=(3*block+(1:n))';
-    rows=cell(0,16);
+    % Each shell has 12 per-owner channels, nine per ordered owner pair,
+    % and two shared-debris channels. Allocate once instead of growing the
+    % table one row at a time for every integration segment.
+    rows=cell(n*(12*m+9*m*m+2),16);
+    row=0;
     for k=1:n
         p=V.phi/V.V(k); dest=min(k,V.k_star);
         for i=1:m
@@ -70,7 +74,8 @@ function model = buildFlowModel(launches,V,n,m,ids)
             source,N(k),K,V.alpha*phi,source,other,0);
     end
     function add(process,shell,destinationShell,owner,partner,pop,partnerPop,destinationPop,destinationOwner,from,to,yield,coefficient,left,right,share)
-        rows(end+1,:)={process,shell,destinationShell,owner,partner,pop,partnerPop, ...
+        row=row+1;
+        rows(row,:)={process,shell,destinationShell,owner,partner,pop,partnerPop, ...
             destinationPop,destinationOwner,from,to,yield,coefficient,left,right,share};
     end
 end
