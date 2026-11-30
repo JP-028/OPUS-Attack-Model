@@ -40,6 +40,18 @@ function testLaunchModesAndFractionalInterval(t)
     verifyEqual(t,launch.S(11,1),0);
 end
 
+function testReusedSetupMatchesFreshPropagationAfterLaunchChange(t)
+    r=t.TestData.run;
+    previous=r.intervals{1}.final;
+    actual=r.intervals{2};
+    verifyNotEqual(t,actual.launches.S,r.intervals{1}.launches.S);
+    fresh=opusattack.propagateOwners(actual.T,previous.owners,previous.N, ...
+        actual.launches,r.parameters);
+    verifyEqual(t,actual.flow_definition,fresh.flow_definition);
+    verifyEqual(t,actual.cumulative_flows,fresh.cumulative_flows,'AbsTol',1e-10);
+    verifyEqual(t,actual.final,fresh.final);
+end
+
 function testFlowsBalanceOwnersAndDebris(t)
     r=t.TestData.run; f=r.flows; initial=r.scenario.attack.owners;
     verifyLessThan(t,r.max_balance_residual,1e-5);

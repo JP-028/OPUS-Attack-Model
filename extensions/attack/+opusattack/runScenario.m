@@ -73,6 +73,7 @@ function result = runScenario(parameter_file, years, outputDirectory, attackMode
     result.history.event_id=strings(0,1);
     result.history=appendState(result.history,0,owners,N,"regular","");
     executed=false(height(planned),1);
+    propagationSetup=[]; % Private to this run; never shared across scenarios.
     for period=1:numel(times)
         a=times(period);
         % Attack first at a boundary, then (if scheduled) the annual decision.
@@ -132,7 +133,8 @@ function result = runScenario(parameter_file, years, outputDirectory, attackMode
             result.launch_decisions=[result.launch_decisions;decisions];
         end
         % A midyear event splits propagation but does not reset that year's rates.
-        OUT=opusattack.propagateOwners(linspace(a,b,max(3,V.N_step)),owners,N,launches,V);
+        [OUT,propagationSetup]=propagatePrepared( ...
+            linspace(a,b,max(3,V.N_step)),owners,N,launches,V,propagationSetup);
         result.intervals{period}=OUT;
         [flows,events,participants]=flowTables(OUT,a,b,height(result.events));
         result.owner_economics=[result.owner_economics;economicInterval(OUT,flows, ...
